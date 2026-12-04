@@ -7,4 +7,4 @@ members = [
 # Old single-crate 2022 solutions; they `include_str!` untracked inputs, so keep
 # them out of workspace builds. Run with: cd 2022/early && cargo run --bin day1
 exclude = ["2022/early"]
-workspace.resolver = "2"
+resolver = "3"
