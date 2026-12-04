@@ -7,6 +7,8 @@
     devenv.inputs.nixpkgs.follows = "nixpkgs";
     fenix.url = "github:nix-community/fenix";
     fenix.inputs = { nixpkgs.follows = "nixpkgs"; };
+    rust-overlay.url = "github:oxalica/rust-overlay";
+    rust-overlay.inputs = { nixpkgs.follows = "nixpkgs"; };
   };
 
 
@@ -30,68 +32,51 @@
           let
             pkgs = nixpkgs.legacyPackages.${system};
             pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
+
+            rustModule = {
+              languages.rust = {
+                enable = true;
+                channel = "nightly";
+                components = [ "rustc" "cargo" "clippy" "rustfmt" "rust-analyzer" "miri" ];
+              };
+
+              enterShell = ''
+                cargo version
+              '';
+            };
+
+            cppModule = {
+              packages = [
+                # pkgs-unstable.gcc14
+                pkgs.gcc
+                pkgs.ninja
+                pkgs.clang-tools
+                pkgs.cmake
+                pkgs.fmt
+                pkgs.gtest
+              ];
+
+              enterShell = ''
+                gcc --version
+                echo "ninja version $(ninja --version)"
+                cmake --version
+              '';
+            };
           in
           {
             default = devenv.lib.mkShell {
               inherit inputs pkgs;
-              modules = [
-                {
-                  # https://devenv.sh/reference/options/
-                  packages = [ pkgs.hello ];
-
-                  enterShell = ''
-                    hello
-                  '';
-
-                  processes.hello.exec = "hello";
-                }
-              ];
+              modules = [ rustModule cppModule ];
             };
 
             rust = devenv.lib.mkShell {
               inherit inputs pkgs;
-              modules = [
-                {
-                  # https://devenv.sh/reference/options/
-                  packages = [];
-
-                  languages.rust = {
-                    enable = true;
-                    channel = "nightly";
-                  };
-
-                  enterShell = ''
-                    cargo version
-                  '';
-
-                  # processes.hello.exec = "hello";
-                }
-              ];
+              modules = [ rustModule ];
             };
 
             cpp = devenv.lib.mkShell {
               inherit inputs pkgs;
-              modules = [
-                {
-                  # https://devenv.sh/reference/options/
-                  packages = [
-                    # pkgs-unstable.gcc14
-                    pkgs.gcc
-                    pkgs.ninja
-                    pkgs.clang-tools
-                    pkgs.cmake
-
-                    pkgs.fmt
-                    pkgs.gtest
-                  ];
-
-                  enterShell = ''
-                    gcc --version
-                    echo "ninja version $(ninja --version)"
-                    cmake --version
-                  '';
-                }
-              ];
+              modules = [ cppModule ];
             };
           });
     };

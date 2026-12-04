@@ -7,7 +7,7 @@
 #include <numeric>
 #include <regex>
 
-std::vector<int> extract_numbers(std::string const& file_content) {
+std::vector<int> extract_numbers(std::string const &file_content) {
     std::regex mul_regex(R"(mul\((\d+),\s*(\d+)\))");
     std::smatch match;
     std::vector<int> numbers;
@@ -24,7 +24,7 @@ std::vector<int> extract_numbers(std::string const& file_content) {
     return numbers;
 }
 
-int part_1(std::string const& file_content) {
+int part_1(std::string const &file_content) {
     const auto numbers = extract_numbers(file_content);
 
     std::vector<int> products;
@@ -33,7 +33,6 @@ int part_1(std::string const& file_content) {
         int product = *it * *std::next(it);
         products.push_back(product);
     }
-    
+
     return std::accumulate(products.begin(), products.end(), 0);
 }
-
